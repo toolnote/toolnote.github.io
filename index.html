@@ -3,154 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>업무 도구 요청서 생성기 · 직장인 AI 도구 설계노트</title>
-<meta name="description" content="4칸만 채우면 AI에게 보낼 업무 도구 제작 요청서가 완성됩니다. 입력한 내용은 이 화면 밖으로 보내지 않습니다.">
+<title>toolnote — AI로 만든 업무 도구 기록</title>
+<meta name="description" content="코딩 모르는 직장인이 AI로 직접 만든 업무 도구 기록과 무료 자료.">
 <style>
-  :root{--bg:#0f2a24;--ink:#18302a;--card:#f5f2ea;--line:#e2ddd0;--accent:#d9ef91;--green:#3f7a68;--muted:#5a7a70}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;line-height:1.5}
-  .wrap{max-width:720px;margin:0 auto;padding:20px 14px 60px}
-  header{color:#e8f3d0;padding:8px 4px 16px}
-  header .brand{font-size:14px;color:var(--accent);font-weight:700}
-  header h1{margin:6px 0 4px;font-size:24px;line-height:1.3}
-  header p{margin:0;font-size:15px;color:#c9dccf}
-  .card{background:var(--card);border-radius:18px;padding:18px 16px;margin-bottom:14px}
-  .card h2{margin:0 0 4px;font-size:18px}
-  .hint{font-size:13px;color:var(--muted);margin:0 0 8px}
-  label{display:block;font-weight:700;margin:14px 0 4px;font-size:15px}
-  label .n{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;text-align:center;line-height:24px;font-size:13px;margin-right:6px}
-  textarea,select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink);resize:vertical}
-  textarea:focus,select:focus{outline:none;border-color:var(--green)}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:12px;padding:11px 14px;cursor:pointer}
-  .primary{background:var(--accent);color:var(--ink);flex:1}
-  .ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
-  #out{min-height:260px;background:#fffdf6;font-size:14px;line-height:1.55}
-  .ask{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
-  .ask:first-of-type{border-top:0}
-  .ask .q{font-size:14px}
-  .ask .q b{display:block;font-size:13px;color:var(--muted);font-weight:700}
-  .ask button{flex:none;padding:8px 12px;font-size:13px}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-  .toast.on{opacity:1}
-  footer{color:#9fbcb0;font-size:13px;text-align:center;margin-top:20px}
-  footer b{color:var(--accent)}
+  :root { --bg:#f3f0e9; --card:#fff; --ink:#24211c; --sub:#6d675d; --green:#176048; --line:#e2ddd2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; word-break:keep-all; }
+  main { max-width:640px; margin:0 auto; padding:36px 18px 60px; }
+  .brand { color:var(--green); font-weight:800; font-size:15px; letter-spacing:.02em; }
+  h1 { font-size:26px; line-height:1.35; margin:6px 0 8px; }
+  .lead { color:var(--sub); margin:0 0 26px; }
+  .label { font-size:13px; font-weight:700; color:var(--sub); margin:26px 0 8px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin:0 0 12px; color:inherit; text-decoration:none; }
+  a.card:active { transform:scale(.99); }
+  .tag { display:inline-block; background:#d8ee6a; color:#1d2a12; font-size:12px; font-weight:800; border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  .tag.old { background:#ece8df; color:var(--sub); }
+  a.card b { display:block; font-size:18px; line-height:1.4; }
+  a.card span { color:var(--sub); font-size:14px; }
+  a.card .go { color:var(--green); font-weight:700; font-size:14px; margin-top:6px; display:block; }
+  .foot { color:var(--sub); font-size:13px; text-align:center; margin-top:36px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">직장인 AI 도구 설계노트 · @toolnote</div>
-    <h1>업무 도구 요청서 생성기</h1>
-    <p>4칸을 채우면 AI에게 보낼 요청서가 아래에 바로 만들어져요. 예시가 들어 있으니 내 일로 바꿔 보세요.</p>
-  </header>
+<main>
+  <div class="brand">toolnote</div>
+  <h1>코딩 모르는 직장인이<br>AI로 만든 업무 도구 기록</h1>
+  <p class="lead">직접 만들어 쓰는 도구와, 따라 할 수 있는 프롬프트를 모아 둬요.</p>
 
-  <div class="card">
-    <h2>4칸 채우기</h2>
-    <p class="hint">입력한 내용은 이 화면 안에서만 쓰이고 어디에도 보내지지 않아요. 회사 실제 자료 대신 가짜 예시를 쓰세요.</p>
+  <div class="label">무료 자료</div>
+  <a class="card" href="notion-calendar/">
+    <span class="tag">NEW · 무료</span>
+    <b>노션 일정을 바탕화면 달력으로 — 프롬프트 + 순서</b>
+    <span>바쁘면 1단계만. 프롬프트 하나로 10분 안에 내 달력. 노션 연결까지 직접 다시 만들어 보고 정리했어요.</span>
+    <span class="go">열기 →</span>
+  </a>
+  <a class="card" href="generator/">
+    <span class="tag old">도구</span>
+    <b>업무 도구 요청서 생성기</b>
+    <span>만들고 싶은 도구를 AI에게 설명할 요청서를 만들어 줘요.</span>
+    <span class="go">열기 →</span>
+  </a>
 
-    <label for="f1"><span class="n">1</span>매번 귀찮은 일 (얼마나 자주, 몇 분)</label>
-    <textarea id="f1" rows="2">매주 월요일, 팀원들이 보낸 업무 메모를 모아 주간 할 일 표로 옮긴다. 한 번에 30분.</textarea>
-
-    <label for="f2"><span class="n">2</span>넣을 재료 (실제 모양 예시 2줄)</label>
-    <textarea id="f2" rows="3">팀원 메모 글. 예)
-김OO: 거래처 견적 비교, 금요일까지
-이OO: 월간 보고서 초안, 다음 주 수요일</textarea>
-
-    <label for="f3"><span class="n">3</span>원하는 결과 (무엇이 나오면 끝?)</label>
-    <textarea id="f3" rows="2">할 일 · 담당 · 기한 3칸짜리 표. 기한이 가까운 순서로.</textarea>
-
-    <label for="f4"><span class="n">4</span>내가 마지막에 확인할 것</label>
-    <textarea id="f4" rows="2">메모에 없는 담당이나 기한을 지어내지 않았는지. 없으면 '확인 필요'로 표시됐는지.</textarea>
-
-    <label for="shape">도구 모양</label>
-    <select id="shape">
-      <option value="html" selected>웹페이지 한 장 (HTML, 설치 없음) — 처음이면 추천</option>
-      <option value="excel">엑셀 수식 (회사 PC에서 그대로)</option>
-      <option value="py">작은 프로그램 (파이썬, 설치 필요)</option>
-      <option value="any">AI가 가장 쉬운 방법을 골라 줘</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <h2>완성된 요청서</h2>
-    <p class="hint">복사해서 ChatGPT · Claude · Gemini 아무 곳에나 붙여 넣으세요.</p>
-    <textarea id="out" readonly></textarea>
-    <div class="row">
-      <button class="primary" id="copy">요청서 복사하기</button>
-      <button class="ghost" id="clear">모두 비우기</button>
-      <button class="ghost" id="reset">예시로</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>안 될 때 되묻는 문장</h2>
-    <p class="hint">괄호 부분만 바꿔서 보내세요.</p>
-    <div id="asks"></div>
-  </div>
-
-  <footer>설계지 전체와 매주 새 도구는 인스타 <b>@toolnote</b> 게시물에 댓글 <b>'도구'</b></footer>
-</div>
-<div class="toast" id="toast">복사했어요</div>
-
-<script>
-const SHAPES = {
-  html: ["설치 없이 더블클릭으로 여는 HTML 파일 한 장으로 만들어 줘.", "폰에서도 열리게 해 줘."],
-  excel: ["엑셀 수식으로 만들어 줘. 매크로(VBA)는 쓰지 마.", "어느 칸에 무엇을 넣는지 표로 알려 줘."],
-  py: ["파이썬 프로그램으로 만들어 줘.", "설치해야 할 것과 실행하는 법을 처음부터 순서대로 알려 줘."],
-  any: ["코딩 모르는 사람이 가장 쉽게 쓸 수 있는 방법(HTML 한 장, 엑셀 수식, 프로그램 중)을 골라 이유와 함께 만들어 줘."]
-};
-const ASKS = [
-  ["하얀 화면만 나와요", "파일을 열었는데 하얀 화면만 나와. 무엇을 확인해야 하는지 하나씩 알려 줘."],
-  ["오류 문구가 떴어요", "이런 오류가 났어: (오류 문구 붙여 넣기). 코딩 모르는 사람이 이해하게 원인을 설명하고, 고친 전체 파일을 줘."],
-  ["결과 모양이 달라요", "결과가 이렇게 나왔어: (결과). 내가 원한 건 이 모양이야: (예시). 다시 고쳐 줘."],
-  ["없는 내용을 지어내요", "내가 넣은 재료에 없는 내용은 지어내지 말고 '확인 필요'라고 표시해 줘."],
-  ["고칠수록 꼬여요", "지금까지 고친 내용을 정리하고, 처음부터 깨끗한 전체 파일로 다시 줘."]
-];
-const $ = id => document.getElementById(id);
-const fields = ["f1","f2","f3","f4"];
-const defaults = Object.fromEntries(fields.map(f => [f, $(f).value]));
-
-function build(){
-  const v = f => $(f).value.trim() || "(비어 있음)";
-  const cond = SHAPES[$("shape").value];
-  $("out").value =
-`나는 코딩을 모르는 직장인이야. 내 업무 도구를 만들어 줘.
-
-[귀찮은 일]
-${v("f1")}
-
-[넣을 재료]
-${v("f2")}
-
-[원하는 결과]
-${v("f3")}
-
-[내가 확인할 것]
-${v("f4")}
-
-조건:
-${cond.map(c => "- " + c).join("\n")}
-- 화면 글자는 한국어로.
-- 내가 모르는 말은 쓰지 말고, 저장하는 법과 여는 법을 순서대로 알려 줘.
-- 만들기 전에 헷갈리는 점이 있으면 먼저 질문해 줘.`;
-}
-
-function toast(){ const t=$("toast"); t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1200); }
-async function copyText(s){
-  try { await navigator.clipboard.writeText(s); }
-  catch(e){ const a=document.createElement("textarea"); a.value=s; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
-  toast();
-}
-
-fields.forEach(f => $(f).addEventListener("input", build));
-$("shape").addEventListener("change", build);
-$("copy").addEventListener("click", () => copyText($("out").value));
-$("clear").addEventListener("click", () => { fields.forEach(f => $(f).value = ""); build(); $("f1").focus(); });
-$("reset").addEventListener("click", () => { fields.forEach(f => $(f).value = defaults[f]); $("shape").value="html"; build(); });
-$("asks").innerHTML = ASKS.map((a,i) => `<div class="ask"><div class="q"><b>${a[0]}</b>${a[1]}</div><button class="ghost" data-i="${i}">복사</button></div>`).join("");
-$("asks").addEventListener("click", e => { const i = e.target.dataset.i; if (i !== undefined) copyText(ASKS[i][1]); });
-build();
-</script>
+  <p class="foot">인스타 @toolnote</p>
+</main>
 </body>
 </html>
