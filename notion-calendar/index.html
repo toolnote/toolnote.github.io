@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노션 일정을 바탕화면 달력으로 — 프롬프트 + 순서 | toolnote</title>
+<meta name="description" content="코딩 몰라도 AI 프롬프트로 노션 연결 바탕화면 달력 만들기. 직접 처음부터 끝까지 만들어 보고 정리한 순서.">
+<meta property="og:title" content="노션 일정을 바탕화면 달력으로 — 프롬프트 + 순서">
+<meta property="og:description" content="바쁘면 1단계만. 프롬프트 하나로 10분 안에 내 달력.">
+<meta property="og:image" content="https://toolnote.github.io/notion-calendar/img/app_main.png">
+<style>
+  :root { --bg:#f3f0e9; --card:#fff; --ink:#24211c; --sub:#6d675d; --green:#176048; --soft:#e6efe8; --line:#e2ddd2; --code:#f7f4ee; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:64px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
+  .top { position:sticky; top:0; z-index:9; background:rgba(243,240,233,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .top .in { max-width:760px; margin:0 auto; padding:10px 16px; display:flex; gap:8px; align-items:center; }
+  .top .brand { font-weight:800; color:var(--green); margin-right:auto; text-decoration:none; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; white-space:nowrap; }
+  .btn.g { background:var(--green); color:#fff; border-color:var(--green); }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  .hero h1 { font-size:26px; line-height:1.35; margin:8px 0 6px; color:var(--ink); border:0; padding:0; }
+  .hero .lead { color:var(--sub); margin:0 0 14px; }
+  details.toc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px 14px; margin:14px 0 22px; }
+  details.toc summary { cursor:pointer; font-weight:700; padding:8px 0; }
+  details.toc ol { margin:0 0 10px; padding-left:0; list-style:none; }
+  details.toc li a { color:var(--ink); text-decoration:none; display:block; padding:5px 0; border-top:1px dashed var(--line); }
+  details.toc li.h1 a { font-weight:800; color:var(--green); }
+  details.toc li.h2 a { padding-left:12px; }
+  h1 { font-size:22px; color:var(--green); margin:44px 0 6px; padding-top:18px; border-top:3px solid var(--green); }
+  h2 { font-size:20px; margin:38px 0 10px; line-height:1.4; }
+  h3 { font-size:17px; }
+  p, li { font-size:16px; }
+  a { color:var(--green); }
+  hr { border:0; border-top:1px solid var(--line); margin:34px 0; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; font-size:14px; margin:10px 0 18px; display:block; overflow-x:auto; }
+  th { background:var(--green); color:#fff; text-align:left; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  code { background:var(--code); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:.92em; font-family:Consolas, "D2Coding", monospace; }
+  .pre { position:relative; margin:12px 0 18px; }
+  pre { background:#1f2a26; color:#eef3ef; border-radius:14px; padding:44px 14px 14px; margin:0; white-space:pre-wrap; font:14px/1.65 Consolas, "D2Coding", "Malgun Gothic", monospace; }
+  pre code { background:none; border:0; padding:0; color:inherit; font-size:inherit; }
+  .copy { position:absolute; top:8px; right:8px; background:#3fae7f; color:#06251a; border:0; border-radius:999px; padding:5px 14px; font:700 13px/1.4 inherit; cursor:pointer; }
+  .copy.done { background:#fff; }
+  .pre .tag { position:absolute; top:10px; left:14px; color:#9fb8ad; font-size:12px; }
+  blockquote, .note { background:var(--soft); border-left:4px solid var(--green); border-radius:0 12px 12px 0; padding:10px 14px; margin:14px 0; }
+  blockquote p { margin:4px 0; }
+  figure { margin:14px 0 20px; }
+  figure img { width:100%; height:auto; border-radius:12px; border:1px solid var(--line); background:#fff; display:block; }
+  figcaption { color:var(--sub); font-size:13px; margin-top:6px; text-align:center; }
+  .foot { color:var(--sub); font-size:13px; text-align:center; margin-top:40px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24211c; color:#fff; padding:8px 16px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.on { opacity:1; }
+  @media print {
+    .top, details.toc, .copy, .toast { display:none !important; }
+    body { background:#fff; }
+    pre { background:#f4f4f4; color:#111; padding-top:14px; }
+    .pre .tag { display:none; }
+    h1, h2 { break-after:avoid; } figure, .pre { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="../">toolnote</a>
+  <button class="btn" onclick="share()">주소 복사</button>
+  <button class="btn" onclick="window.print()">PDF로 저장</button>
+</div></div>
+<main>
+  <div class="hero">
+    <h1>노션 일정을 바탕화면 달력으로<br>— 프롬프트 + 순서</h1>
+    <p class="lead">코딩 모르는 직장인이 AI로 직접 만든 업무 도구 기록 · 휴대폰으로 보고, 따라 할 때는 PC에서 열어 주세요. 위 <b>주소 복사</b>로 PC에 보내면 편해요.</p>
+  </div>
+  <details class="toc"><summary>목차 (눌러서 펼치기)</summary><ol><li class="h2"><a href="#s0">이 문서는 이렇게 만들었어요</a></li><li class="h2"><a href="#s1">준비물</a></li><li class="h2"><a href="#s2">순서 한눈에 보기</a></li><li class="h2"><a href="#s3">AI에게 일 시키는 세 가지 규칙</a></li><li class="h2"><a href="#s4">1단계. 달력 화면 만들기 (10분, 설치 없음)</a></li><li class="h1"><a href="#s5">노션까지 가고 싶은 사람만 (2~5단계)</a></li><li class="h2"><a href="#s6">2단계. 추가 · 수정 · 끌어서 옮기기 (30분, 설치 없음)</a></li><li class="h2"><a href="#s7">3단계. 바탕화면 앱으로 바꾸기 (1시간)</a></li><li class="h2"><a href="#s8">4단계. 설정 창 · 잠금 · 트레이 · 자동 실행 (30분)</a></li><li class="h2"><a href="#s9">5단계. 노션 연결하기 (20분)</a></li><li class="h2"><a href="#s10">막혔을 때</a></li><li class="h2"><a href="#s11">직접 해 보며 막힌 곳</a></li><li class="h2"><a href="#s12">제 달력을 쓰면서 겪은 것</a></li></ol></details>
+
+
+<figure><img src="img/app_main.png" alt="완성된 B-Calendar" loading="lazy"><figcaption>완성된 B-Calendar</figcaption></figure>
+<p class="note"><b>바쁘면 1단계만 하세요.</b> 프롬프트 하나 붙여 넣고 저장하면 10분 안에 내 달력이 생겨요.<br>노션 연결까지 가고 싶은 사람만 2단계부터 이어서 하면 돼요.</p>
+<h2 id="s0">이 문서는 이렇게 만들었어요</h2>
+<p>노션 일정을 보려고 하루에도 몇 번씩 노션을 열다가, <b>바탕화면에 늘 떠 있는 달력</b>을 AI랑 만들었어요. 3월에 시작해서 지금도 고쳐 가며 쓰고 있어요.</p>
+<p>이 문서를 쓰면서 <b>처음부터 끝까지 다시 만들어 봤어요.</b> 아래 프롬프트를 그대로 AI에 넣고, AI가 준 답대로만 저장하고 실행했어요. 빈 폴더에서 시작해 노션과 양쪽으로 연결되는 앱까지 실제로 됐어요. 그 과정에서 막힌 곳과 푼 방법도 그대로 적었어요.</p>
+<h2 id="s1">준비물</h2>
+<table>
+<tr><th>필요한 것</th><th>비고</th></tr>
+<tr><td>윈도우 PC</td><td>회사 PC는 프로그램 설치 규칙을 먼저 확인하세요</td></tr>
+<tr><td>AI 채팅 하나</td><td>ChatGPT · Gemini · Claude 무엇이든. 무료로도 돼요</td></tr>
+<tr><td>노션 계정</td><td>5단계에서만 필요해요. 무료로 충분해요</td></tr></table>
+<h2 id="s2">순서 한눈에 보기</h2>
+<table>
+<tr><th>단계</th><th>할 일</th><th>걸린 시간</th><th>설치</th></tr>
+<tr><td>1</td><td>달력 화면 만들기 (가짜 일정)</td><td>10분</td><td>없음</td></tr>
+<tr><td>2</td><td>추가 · 수정 · 끌어서 옮기기</td><td>30분</td><td>없음</td></tr>
+<tr><td>3</td><td>바탕화면 앱으로 바꾸기</td><td>1시간</td><td>Node.js</td></tr>
+<tr><td>4</td><td>설정 창 · 잠금 · 트레이 · 자동 실행</td><td>30분</td><td>없음</td></tr>
+<tr><td>5</td><td>노션 연결하기</td><td>20분</td><td>없음</td></tr></table>
+<h2 id="s3">AI에게 일 시키는 세 가지 규칙</h2>
+<p>해 보니 이 세 가지만 지키면 거의 막히지 않았어요.</p>
+<ol><li><b>한 번에 하나만 시키기.</b> 여러 개를 한꺼번에 시키면 어디가 고장 났는지 못 찾아요.</li><li><b>"바뀐 파일은 전체를 다시 주세요"라고 붙이기.</b> 일부만 받으면 어디에 붙일지 헷갈려요. 전체를 받아서 통째로 바꿔 저장하세요.</li><li><b>확인하고 나서 다음 말하기.</b> "잘 돼요. 다음은 ○○"처럼 말하면 AI가 앞의 것을 건드리지 않고 이어서 만들어요.</li></ol>
+<hr>
+<h2 id="s4">1단계. 달력 화면 만들기 (10분, 설치 없음)</h2>
+<p>노션 연결은 아직 안 해요. 가짜 일정으로 <b>화면부터</b> 만들어요. 모양이 마음에 들 때까지 여기서 고치는 게 나중에 제일 편해요.</p>
+<p><b>① AI 채팅에 이 프롬프트를 붙여 넣으세요</b></p>
+<pre>HTML 파일 하나로 월간 달력을 만들어 주세요.
+- 저는 코딩을 몰라요. 메모장에 붙여 넣고 저장하면 바로 열리게, 파일 하나로만 주세요.
+- 예시 일정 10개를 넣어 주세요 (날짜, 제목, 완료 여부, 업무/개인 구분).
+- 일정은 달력 날짜 칸 안에 제목으로 보여 주세요. 제목이 길면 한 줄로 자르고 &#x27;…&#x27; 표시.
+- 각 일정 제목 오른쪽에 작은 체크 상자를 두고, 누르면 완료로 바뀌고 줄이 그어지게.
+- 위쪽에 &#x27;미완료 / 완료&#x27; 탭을 두고, 누른 쪽 일정만 보이게.
+- 이전 달·다음 달 버튼, &#x27;오늘&#x27; 버튼, 오늘 날짜 강조.
+- 어두운 배경, 업무는 주황 · 개인은 파랑.
+- 화면 너비에 맞게 칸이 늘어나고, 가로 스크롤은 생기지 않게.
+저장하는 방법(파일 이름, 인코딩)도 순서대로 알려 주세요.</pre>
+<p><b>② AI가 준 코드를 파일로 저장하세요</b></p>
+<ol><li>AI 답에서 코드 칸 오른쪽 위 <b>복사</b> 버튼을 눌러요.</li><li>메모장을 열고 붙여 넣어요.</li><li><b>파일 → 다른 이름으로 저장</b>을 눌러요. 파일 형식은 <b>모든 파일</b>, 인코딩은 <b>UTF-8</b>로 바꾸고, 이름은 <span>달력.html</span>로 저장해요.</li><li>저장한 파일을 더블클릭하면 브라우저에 달력이 떠요.</li></ol>
+<p>✔ <b>확인:</b> 달력이 뜨고, 체크 상자를 누르면 일정이 '완료' 탭으로 옮겨가면 성공이에요.</p>
+<p><b>실제로 나온 결과</b> (같은 프롬프트, 위 ChatGPT · 아래 Gemini)</p>
+<figure><img src="img/try_chatgpt2.png" alt="ChatGPT가 만든 1단계 달력" loading="lazy"><figcaption>ChatGPT가 만든 1단계 달력</figcaption></figure>
+<figure><img src="img/try_gemini2.png" alt="Gemini가 만든 1단계 달력" loading="lazy"><figcaption>Gemini가 만든 1단계 달력</figcaption></figure>
+<p>모양은 AI마다 조금씩 달라요. 마음에 안 드는 곳은 "○○를 △△로 바꿔 주세요. 전체 파일을 다시 주세요"처럼 하나씩 고쳐 달라고 하면 돼요.</p>
+<p class="note"><b>여기까지 하면 내 달력이 생겼어요.</b> 🎉<br>노션까지 연결된 완성판(제 B-Calendar)을 바로 쓰고 싶다면 인스타 DM에 <b>'완성'</b>이라고 남겨 주세요. 준비되면 먼저 알려 드릴게요.</p>
+<hr>
+<h1 id="s5">노션까지 가고 싶은 사람만 (2~5단계)</h1>
+<h2 id="s6">2단계. 추가 · 수정 · 끌어서 옮기기 (30분, 설치 없음)</h2>
+<p>1단계 대화창에 이어서, 아래 프롬프트를 <b>하나씩</b> 넣어요. 답이 올 때마다 <span>달력.html</span>을 새 코드로 통째로 바꿔 저장하고, 브라우저를 새로고침해서 확인한 뒤 다음으로 가요.</p>
+<p><b>프롬프트 ① 추가</b></p>
+<pre>방금 만든 달력에서, 날짜 칸을 더블클릭하면 &#x27;일정 추가&#x27; 창이 뜨게 해 주세요.
+- 창에는 제목, 시작 날짜, 종료 날짜, 업무/개인 선택, 완료 여부, 취소/추가하기 버튼.
+- 나머지 기능은 그대로 두고, 바뀐 전체 파일을 다시 주세요.</pre>
+<figure><img src="img/app_add.png" alt="날짜 더블클릭 → 일정 추가" loading="lazy"><figcaption>날짜 더블클릭 → 일정 추가</figcaption></figure>
+<p><b>프롬프트 ② 수정 · 삭제</b></p>
+<pre>일정을 더블클릭하면 &#x27;일정 수정&#x27; 창이 뜨게 해 주세요.
+- 제목·날짜·완료를 고칠 수 있고, &#x27;삭제&#x27; 버튼은 한 번 더 물어본 뒤 지우게.
+- 나머지는 그대로 두고, 전체 파일을 다시 주세요.</pre>
+<figure><img src="img/app_edit.png" alt="일정 더블클릭 → 수정" loading="lazy"><figcaption>일정 더블클릭 → 수정</figcaption></figure>
+<p><b>프롬프트 ③ 끌어서 옮기기</b></p>
+<pre>일정을 마우스로 끌어서 다른 날짜 칸에 놓으면 그 날짜로 옮겨지게 해 주세요.
+끄는 동안 놓을 칸이 주황 점선으로 보이게. 전체 파일을 다시 주세요.</pre>
+<figure><img src="img/app_drag.png" alt="끌어서 날짜 옮기기" loading="lazy"><figcaption>끌어서 날짜 옮기기</figcaption></figure>
+<p>✔ <b>확인:</b> 빈 칸 더블클릭 → 추가, 일정 더블클릭 → 수정, 일정 끌기 → 날짜 이동. 해 보니 새로고침해도 일정이 남게 저장까지 AI가 알아서 넣어 줬어요. 안 남으면 "새로고침해도 일정이 사라지지 않게 해 주세요"라고 한 번 더 말하세요.</p>
+<p class="note"><b>🔀 갈림길</b> — 여기서부터는 프로그램을 하나 설치해요. 브라우저 파일로는 보안 때문에 노션에 직접 연결이 안 되거든요.<br>직접 만드는 게 재미있다면 계속 가요. 결과만 필요하다면 DM에 '완성'을 남기는 게 시간을 아끼는 길이에요.</p>
+<h2 id="s7">3단계. 바탕화면 앱으로 바꾸기 (1시간)</h2>
+<p><b>① Node.js 있는지 확인하기</b></p>
+<p>시작 메뉴에서 <b>PowerShell</b>을 열고 <span>node -v</span> 를 입력해요. <span>v22</span> 같은 숫자가 나오면 이미 있어요. 안 나오면 nodejs.org 에서 <b>LTS</b> 버전을 받아 설치하고, PowerShell을 다시 열어 확인해요.</p>
+<p><b>② AI에 이 프롬프트를 넣으세요</b> (2단계 대화창에 이어서)</p>
+<pre>1~2단계에서 만든 달력 HTML을 윈도우 바탕화면 앱으로 바꾸고 싶어요.
+- Electron을 써 주세요. 저는 코딩을 모르니 Node.js 설치부터 실행까지 순서대로 알려 주세요.
+- 창 테두리 없이, 바탕화면 위에 떠 있게.
+- 노션 DB(칸: 이름·날짜·완료)에서 일정을 읽어 와 달력에 보여 주고, 1분마다 새로고침.
+- 달력에서 체크·추가·수정·옮기기를 하면 노션에도 똑같이 바뀌게.
+- 노션 연결은 앱 안쪽(main 프로세스)에서만 하고, 화면 쪽에는 토큰이 보이지 않게.
+- 토큰과 DB 주소는 코드에 직접 쓰지 말고, 내 PC의 설정 파일에 따로 저장되게.
+파일을 하나씩 나눠서 주고, 각 파일을 어느 폴더에 어떤 이름으로 저장하는지 알려 주세요.</pre>
+<p><b>③ 파일 저장하기</b></p>
+<p>해 보니 ChatGPT가 파일 7개를 줬어요(<span>package.json</span>, <span>main.js</span>, <span>index.html</span> 같은 것들). 바탕화면에 <span>NotionCalendar</span> 폴더를 만들고, 1단계처럼 메모장으로 <b>AI가 알려 준 이름 그대로</b> 하나씩 저장해요. 파일 형식 <b>모든 파일</b>, 인코딩 <b>UTF-8</b>, 이름 끝에 <span>.txt</span>가 붙지 않았는지 꼭 확인하세요.</p>
+<p><b>④ 실행하기</b></p>
+<ol><li>탐색기에서 <span>NotionCalendar</span> 폴더를 열고, 위쪽 <b>주소창</b>에 <span>powershell</span> 이라고 쓰고 Enter를 눌러요. 그 폴더에서 PowerShell이 열려요.</li><li>아래 두 줄을 <b>한 줄씩</b> 넣어요.</li></ol>
+<pre>npm.cmd install
+npm.cmd start</pre>
+<p><span>npm</span> 대신 <span>npm.cmd</span> 라고 써야 윈도우 보안 설정에 막히지 않아요. 처음 실행은 프로그램을 내려받느라 1~2분 걸려요.</p>
+<p>✔ <b>확인:</b> 아래처럼 달력 창이 뜨고 "토큰을 입력해 주세요" 같은 문구가 보이면 성공이에요. 노션은 5단계에서 연결해요.</p>
+<figure><img src="img/test_app.jpg" alt="3단계 결과 — 실제로 뜬 앱 창" loading="lazy"><figcaption>3단계 결과 — 실제로 뜬 앱 창</figcaption></figure>
+<p class="note">💡 AI가 "settings.json을 메모장으로 열어 토큰을 넣으세요"라고 안내할 수 있어요. <b>그 부분은 건너뛰세요.</b> 4단계에서 설정 창을 만들고, 거기에 붙여 넣는 게 훨씬 쉬워요. 해 보니 4단계 설정 창이 이 파일을 알아서 이어받았어요.</p>
+<h2 id="s8">4단계. 설정 창 · 잠금 · 트레이 · 자동 실행 (30분)</h2>
+<p>같은 대화창에 이어서 넣어요. 답이 오면 <b>바뀐 파일만</b> 새 코드로 통째로 바꿔 저장하고, PowerShell에서 <span>Ctrl+C</span>로 앱을 끈 뒤 <span>npm.cmd start</span>로 다시 켜서 확인해요.</p>
+<p><b>프롬프트 ① 설정 창 + 잠금 · 트레이 · 자동 실행</b></p>
+<pre>톱니바퀴 버튼을 누르면 설정 창이 열리게 해 주세요.
+- 노션 토큰 입력 칸(입력하면 ●●●로 가려지게), &#x27;DB 자동 검색&#x27; 버튼.
+- 검색된 DB를 눌러 추가(최대 4개), DB마다 색 고르기.
+- 위젯 위치(X/Y), 크기(너비/높이), 투명도.
+- &#x27;저장 &amp; 적용&#x27; 버튼. 저장한 값은 다음에 켜도 남아 있게.
+
+세 가지를 하나씩 추가해 주세요. 하나 끝나면 제가 확인하고 다음을 말할게요.
+1) 자물쇠 버튼: 잠그면 창 위치와 크기가 실수로 안 바뀌게(일정 클릭·추가·수정은 그대로).
+2) 창을 닫으면 꺼지지 말고 트레이로 숨기. 트레이 아이콘 더블클릭으로 보이기/숨기기,
+   오른쪽 클릭 메뉴에 보기 · 설정 · 새로고침 · 종료.
+3) 설정 창에 &#x27;윈도우 시작 시 자동 실행&#x27; 체크.
+바뀌거나 새로 생긴 파일은 전체 코드를 다시 주세요.</pre>
+<p>해 보니 AI가 <b>설정 창과 1) 자물쇠까지만</b> 만들고 멈췄어요. 프롬프트에 "하나씩"이라고 했기 때문이에요. 확인한 뒤 이렇게 이어서 말하면 돼요.</p>
+<p><b>프롬프트 ② 이어서 말하기</b></p>
+<pre>확인했어요. 자물쇠 잘 돼요. 다음은 2) 창을 닫으면 꺼지지 말고 트레이로 숨기.
+트레이 아이콘 더블클릭으로 보이기/숨기기, 오른쪽 클릭 메뉴에 보기 · 설정 · 새로고침 · 종료. 바뀐 파일은 전체를 다시 주세요.</pre>
+<p>트레이가 되는지 확인한 뒤 마지막으로 이렇게 말해요.</p>
+<pre>트레이도 잘 돼요. 마지막 3) 설정 창에 &#x27;윈도우 시작 시 자동 실행&#x27; 체크. 바뀐 파일은 전체를 다시 주세요.</pre>
+<figure><img src="img/test_settings.jpg" alt="4단계 중간 결과 — 설정 창과 자물쇠까지 만든 직후 (자동 실행 칸은 프롬프트 ②를 마치면 생겨요)" loading="lazy"><figcaption>4단계 중간 결과 — 설정 창과 자물쇠까지 만든 직후 (자동 실행 칸은 프롬프트 ②를 마치면 생겨요)</figcaption></figure>
+<p>✔ <b>확인:</b> 톱니바퀴 → 설정 창이 열림, 자물쇠를 잠그면 창이 안 움직임(껐다 켜도 잠긴 채), × 를 누르면 꺼지지 않고 트레이로 숨음, 설정 창에 '자동 실행' 체크 칸이 있음.</p>
+<h2 id="s9">5단계. 노션 연결하기 (20분)</h2>
+<p>여기서 만드는 <b>토큰은 비밀번호와 같아요.</b> AI 채팅, 카톡, 캡처에 절대 올리지 마세요. 달력 앱의 설정 창에만 붙여 넣어요.</p>
+<p><b>① 일정 DB 만들기</b> — 노션에서 표(데이터베이스)를 하나 만들어요. 칸은 <b>이름(제목) · 날짜(날짜) · 완료(체크박스)</b> 세 개예요. 이름과 종류를 그대로 맞춰야 해요. 이름이 다르면 3단계에서 AI가 만든 앱이 일정을 못 찾아요. 처음엔 연습용 일정 2~3개만 넣어 시험해 보세요.</p>
+<figure><img src="img/notion_db.png" alt="일정 DB 칸 구성" loading="lazy"><figcaption>일정 DB 칸 구성</figcaption></figure>
+<p><b>② 연결 만들기</b> — 노션 '개발자 도구' 화면(notion.so/profile/integrations)에서 <b>개발자 연결 → + 신규 연결</b>.</p>
+<figure><img src="img/notion_list.png" alt="신규 연결" loading="lazy"><figcaption>신규 연결</figcaption></figure>
+<figure><img src="img/notion_create.png" alt="이름과 워크스페이스 고르고 만들기" loading="lazy"><figcaption>이름과 워크스페이스 고르고 만들기</figcaption></figure>
+<p><b>③ 토큰 복사</b> — 만든 연결을 열고 토큰(ntn_ 으로 시작) 옆 <b>복사 버튼</b>을 눌러요. 마우스로 긁어서 복사하지 마세요. 다른 글자가 섞여 들어가요.</p>
+<figure><img src="img/notion_secret.png" alt="토큰 복사" loading="lazy"><figcaption>토큰 복사</figcaption></figure>
+<p><b>④ DB에 권한 주기</b> — 같은 연결 화면에서 <b>콘텐츠 사용 권한 → 편집 권한 → DB 이름 검색 → 선택 → 저장하기</b>. 이걸 빠뜨리면 앱이 DB를 못 찾아요.</p>
+<figure><img src="img/notion_access.png" alt="일정 DB에 권한 주기" loading="lazy"><figcaption>일정 DB에 권한 주기</figcaption></figure>
+<p><b>⑤ 앱에 넣기</b> — 달력 앱의 톱니바퀴 → 토큰 칸에 붙여 넣기 → <b>저장 &amp; 적용</b> → 다시 톱니바퀴 → <b>DB 자동 검색</b> → 내 DB 누르기 → <b>저장 &amp; 적용</b>.</p>
+<figure><img src="img/test_connected.jpg" alt="5단계 결과 — 노션 일정이 달력에 뜬 모습" loading="lazy"><figcaption>5단계 결과 — 노션 일정이 달력에 뜬 모습</figcaption></figure>
+<p>✔ <b>확인</b> — 실제로 이 다섯 가지를 모두 해 봤어요.</p>
+<table>
+<tr><th>해 볼 것</th><th>되면</th></tr>
+<tr><td>노션에 넣은 일정</td><td>달력 날짜 칸에 뜸</td></tr>
+<tr><td>달력에서 체크</td><td>노션에도 완료로 바뀜</td></tr>
+<tr><td>노션에서 체크</td><td>새로고침(또는 1분 뒤) 달력에도 체크</td></tr>
+<tr><td>달력 칸 더블클릭으로 추가</td><td>노션에 새 일정이 생김</td></tr>
+<tr><td>달력에서 끌어 옮기기</td><td>노션 날짜도 바뀜</td></tr></table>
+<p>노션 화면은 자주 바뀌어요. 버튼 이름이 다르면 AI에 이렇게 물어보세요.</p>
+<pre>노션 API를 처음 써요. 내 워크스페이스에 &#x27;내부 연결(통합)&#x27;을 만들고,
+내 데이터베이스 하나에 편집 권한을 주는 방법을 지금 화면 기준으로 순서대로 알려 주세요.</pre>
+<hr>
+<h2 id="s10">막혔을 때</h2>
+<p>오류가 나면 아래 틀을 채워서 <b>같은 대화창에</b> 보내세요. <b>토큰이 보이면 꼭 지우고</b> 보내요.</p>
+<pre>몇 단계에서 막혔어요: [예: 3단계, 앱 실행]
+하려던 것: [예: npm.cmd start 로 앱 켜기]
+화면에 나온 오류 (그대로 붙여 넣기):
+[오류 글]
+제가 한 순서: [1. … 2. …]
+저는 코딩을 모르니, 어느 파일의 어디를 어떻게 고치는지 정확히 알려 주세요.
+고친 파일은 전체를 다시 주세요.</pre>
+<h2 id="s11">직접 해 보며 막힌 곳</h2>
+<p><b>"인터넷 연결을 확인해 주세요"가 떠요.</b> 인터넷 문제가 아니었어요. 토큰에 한글 한 글자가 섞여 들어가 있었어요. 토큰 칸을 전부 지우고(<span>Ctrl+A</span> → <span>Delete</span>), 노션의 <b>복사 버튼</b>으로 다시 복사해 붙여 넣으니 됐어요.</p>
+<p><b>DB 자동 검색에 내 DB가 안 보여요.</b> 연결에 그 DB 권한을 안 준 거예요. 5단계 ④를 다시 하세요. 예전에 만든 연결을 쓰면 예전 DB까지 다 보이니, 시험할 때는 연습용 DB 하나만 고르세요.</p>
+<p><b>업무/개인 색 구분이 사라졌어요.</b> 3단계 프롬프트에서 칸을 '이름·날짜·완료'만 말해서 그래요. 업무 DB와 개인 DB를 따로 만들어 둘 다 고르고, 설정 창에서 DB마다 색을 정하면 다시 생겨요.</p>
+<p><b>파일을 저장했는데 안 열려요.</b> 이름 끝에 <span>.txt</span>가 붙었을 수 있어요. 탐색기 <b>보기 → 파일 확장명</b>을 켜서 확인하세요.</p>
+<h2 id="s12">제 달력을 쓰면서 겪은 것</h2>
+<p><b>일정이 사라졌다 생겼다 해요.</b> 노트북을 와이파이로 쓸 때 연결 상태에 따라 그랬어요. 새로고침하면 돌아오고, 유선 랜에서는 문제없었어요.</p>
+<p><b>내 노션 정보가 밖으로 나가지 않나요?</b> 토큰과 DB 정보는 내 PC의 설정 파일에만 저장돼요. 3단계 프롬프트의 마지막 두 줄이 그걸 지키게 해요. 꼭 넣으세요.</p>
+<hr>
+<p class="note">B-Calendar는 노션 API로 만든 개인 제작 비공식 도구예요. 그림 속 일정은 예시이고, 노션 화면 그림은 설명용이라 실제 화면과 조금 다를 수 있어요. 3~5단계의 실제 화면은 이 문서를 쓰며 ChatGPT로 다시 만든 시험 앱이에요.<br>더 많은 도구 기록은 인스타 @toolnote 에서 볼 수 있어요.</p>
+  <p class="foot">toolnote · 인스타 @toolnote</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+  function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),1600); }
+  function copyText(t){ if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(t);
+    const a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); return Promise.resolve(); }
+  function share(){ copyText(location.href.split('#')[0]).then(()=>toast('주소를 복사했어요. 카톡·메일로 PC에 보내 보세요')); }
+  document.querySelectorAll('pre').forEach((pre,i)=>{
+    const w=document.createElement('div'); w.className='pre'; pre.parentNode.insertBefore(w,pre); w.appendChild(pre);
+    const tag=document.createElement('span'); tag.className='tag'; tag.textContent='AI에 붙여 넣기';
+    const txt=pre.innerText.trim(); if(/^npm/.test(txt)) tag.textContent='PowerShell에 한 줄씩';
+    if(/^몇 단계에서/.test(txt)) tag.textContent='막혔을 때 보내는 틀';
+    w.appendChild(tag);
+    const b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+    b.onclick=()=>copyText(txt).then(()=>{ b.textContent='복사됨 ✓'; b.classList.add('done'); toast('복사했어요'); setTimeout(()=>{b.textContent='복사'; b.classList.remove('done');},1800); });
+    w.appendChild(b);
+  });
+  document.querySelectorAll('details.toc a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));
+</script>
+</body>
+</html>
